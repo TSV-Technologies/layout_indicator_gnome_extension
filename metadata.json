@@ -9,5 +9,6 @@
     "50"
   ],
   "url": "https://github.com/TSV-Technologies/layout_indicator_gnome_extension",
-  "settings-schema": "org.gnome.shell.extensions.layout-indicator"
+  "settings-schema": "org.gnome.shell.extensions.layout-indicator",
+  "version": 2
 }

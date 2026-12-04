@@ -1,0 +1,41 @@
+name: Build and Release Extension
+
+on:
+  push:
+    branches:
+      - prod
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install GNOME Shell packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gnome-shell libglib2.0-dev-bin zip unzip jq
+
+      - name: Build and verify extension bundle
+        run: |
+          make pack
+          make check
+
+      - name: Extract version from metadata.json
+        id: meta
+        run: |
+          VERSION=$(jq -r '.version' metadata.json)
+          echo "version=v${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        uses: softprops/action-github-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.version }}
+          name: "Release ${{ steps.meta.outputs.version }}"
+          generate_release_notes: true
+          files: layout-indicator@tsv-tech.shell-extension.zip
