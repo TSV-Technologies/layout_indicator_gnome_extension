@@ -57,9 +57,9 @@ export function createLanguageGroup(settings, layout, title) {
 
     group.add(createAccentRow(settings, layout, style.accent));
     group.add(createColorRow(settings, layout, 'borderColor', style.borderColor,
-        'Screen Border Color', 'Color and opacity of the border around displays'));
+        'Screen Border Color', 'Color and opacity of the border'));
     group.add(createColorRow(settings, layout, 'panelColor', style.panelColor,
-        'Top Bar Line Color', 'Color and opacity of the line under the top bar'));
+        'Top Bar Color', 'Color and opacity of the top bar line or fill'));
 
     return group;
 }

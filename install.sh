@@ -3,25 +3,20 @@ set -euo pipefail
 
 REPO="TSV-Technologies/layout_indicator_gnome_extension"
 UUID="layout-indicator@tsv-tech"
+ZIP_NAME="$UUID.shell-extension.zip"
+ZIP_URL="https://github.com/$REPO/releases/latest/download/$ZIP_NAME"
 TMP_DIR=$(mktemp -d)
 trap 'rm -rf "$TMP_DIR"' EXIT
 
-echo "Fetching latest release info ($REPO)..."
-ZIP_URL=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
-  | grep -oE '"browser_download_url": *"[^"]+\.zip"' \
-  | head -n 1 \
-  | cut -d '"' -f 4)
-
-if [[ -z "$ZIP_URL" ]]; then
-  echo "Error: No .zip archive found in the latest release." >&2
+echo "Downloading $ZIP_NAME from the latest release ($REPO)..."
+if ! curl -fsSL "$ZIP_URL" -o "$TMP_DIR/$ZIP_NAME"; then
+  echo "Error: $ZIP_NAME was not found in the latest release." >&2
+  echo "Check https://github.com/$REPO/releases" >&2
   exit 1
 fi
 
-echo "Downloading archive..."
-curl -fsSL "$ZIP_URL" -o "$TMP_DIR/extension.zip"
-
 echo "Installing extension $UUID..."
-gnome-extensions install --force "$TMP_DIR/extension.zip"
+gnome-extensions install --force "$TMP_DIR/$ZIP_NAME"
 
 # Try to enable the extension (on Wayland, this works only if the session already knows about it)
 if gnome-extensions info "$UUID" &>/dev/null; then

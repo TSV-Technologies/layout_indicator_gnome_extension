@@ -11,7 +11,8 @@ export default class LayoutIndicatorExtension extends Extension {
     enable() {
         this._layout = null;
         this._settings = this.getSettings();
-        this._indicators = [new PanelBar(), new ScreenBorders(), new AccentColor()];
+        this._screenBorders = new ScreenBorders();
+        this._indicators = [new PanelBar(), this._screenBorders, new AccentColor()];
 
         this._settingsChangedId = this._settings.connect('changed', () => this._updateIndicators());
 
@@ -31,6 +32,7 @@ export default class LayoutIndicatorExtension extends Extension {
         for (const indicator of this._indicators)
             indicator.destroy();
         this._indicators = null;
+        this._screenBorders = null;
 
         this._layout = null;
     }
@@ -46,6 +48,7 @@ export default class LayoutIndicatorExtension extends Extension {
 
         this._layout = layout;
         this._updateIndicators();
+        this._screenBorders.flash();
         exportLayout(this._settings, layout);
     }
 

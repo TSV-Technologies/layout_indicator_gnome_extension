@@ -2,6 +2,19 @@ import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
+const BORDER_AREAS = [
+    {id: 'display', title: 'Entire Display'},
+    {id: 'workarea', title: 'Desktop Work Area'},
+    {id: 'active-window', title: 'Active Window'},
+    {id: 'all-windows', title: 'All Visible Windows'},
+];
+
+const PANEL_STYLES = [
+    {id: 'line', title: 'Line Along the Bottom'},
+    {id: 'solid', title: 'Solid Color'},
+    {id: 'gradient', title: 'Gradient From the Center'},
+];
+
 const BORDER_SIDES = [
     {key: 'border-top', title: 'Top'},
     {key: 'border-bottom', title: 'Bottom'},
@@ -26,6 +39,21 @@ function createWidthRow(settings, key, title, subtitle, upper) {
         adjustment: new Gtk.Adjustment({lower: 1, upper, step_increment: 1}),
     });
     settings.bind(key, row, 'value', Gio.SettingsBindFlags.DEFAULT);
+    return row;
+}
+
+function createChoiceRow(settings, key, choices, title, subtitle) {
+    const row = new Adw.ComboRow({
+        title,
+        subtitle,
+        model: Gtk.StringList.new(choices.map(choice => choice.title)),
+    });
+    row.selected = Math.max(0, choices.findIndex(choice => choice.id === settings.get_string(key)));
+
+    row.connect('notify::selected', () => {
+        settings.set_string(key, choices[row.selected].id);
+    });
+
     return row;
 }
 
@@ -69,26 +97,53 @@ function createBorderSidesRow(settings) {
     return expander;
 }
 
+function addScreenBorderRows(settings, group) {
+    group.add(bindSwitch(settings, 'enable-screen-border', new Adw.SwitchRow({
+        title: 'Screen Border',
+        subtitle: 'Show a colored border around displays, the work area or windows',
+    })));
+
+    const rows = [
+        createChoiceRow(settings, 'border-area', BORDER_AREAS, 'Border Area', 'Where the border is drawn'),
+        bindSwitch(settings, 'border-glow', new Adw.SwitchRow({
+            title: 'Soft Glow',
+            subtitle: 'Fade from the layout color at the edge to transparent instead of a solid border',
+        })),
+        bindSwitch(settings, 'border-flash', new Adw.SwitchRow({
+            title: 'Flash on Switch',
+            subtitle: 'Show the border for a moment after a layout switch, then fade it out',
+        })),
+        createBorderSidesRow(settings),
+        createWidthRow(settings, 'screen-border-width', 'Screen Border Width (px)', 'Thickness of the border or glow', 15),
+    ];
+
+    for (const row of rows)
+        group.add(bindSensitive(settings, 'enable-screen-border', row));
+}
+
+function addTopBarRows(settings, group) {
+    group.add(bindSwitch(settings, 'enable-panel-bar', new Adw.SwitchRow({
+        title: 'Top Bar',
+        subtitle: 'Color the top bar with the layout color',
+    })));
+
+    const rows = [
+        createChoiceRow(settings, 'panel-style', PANEL_STYLES, 'Top Bar Style', 'Uses the Top Bar Color of each layout'),
+        createWidthRow(settings, 'panel-bar-width', 'Top Bar Line Width (px)', 'Thickness of the line in the Line style', 10),
+    ];
+
+    for (const row of rows)
+        group.add(bindSensitive(settings, 'enable-panel-bar', row));
+}
+
 export function createIndicatorsGroup(settings) {
     const group = new Adw.PreferencesGroup({
         title: 'Visual Indicators',
-        description: 'Enable or disable indicator types and adjust their size',
+        description: 'Enable or disable indicator types and adjust their look',
     });
 
-    group.add(bindSwitch(settings, 'enable-screen-border', new Adw.SwitchRow({
-        title: 'Screen Border',
-        subtitle: 'Show a colored border around all connected monitors',
-    })));
-    group.add(bindSensitive(settings, 'enable-screen-border', createBorderSidesRow(settings)));
-    group.add(bindSensitive(settings, 'enable-screen-border', createWidthRow(settings, 'screen-border-width',
-        'Screen Border Width (px)', 'Thickness of the border around displays', 15)));
-
-    group.add(bindSwitch(settings, 'enable-panel-bar', new Adw.SwitchRow({
-        title: 'Top Bar Bottom Line',
-        subtitle: 'Show a colored line along the bottom edge of the top bar',
-    })));
-    group.add(bindSensitive(settings, 'enable-panel-bar', createWidthRow(settings, 'panel-bar-width',
-        'Top Bar Line Width (px)', 'Thickness of the line under the top bar', 10)));
+    addScreenBorderRows(settings, group);
+    addTopBarRows(settings, group);
 
     group.add(bindSwitch(settings, 'enable-accent-color', new Adw.SwitchRow({
         title: 'System Accent Color',

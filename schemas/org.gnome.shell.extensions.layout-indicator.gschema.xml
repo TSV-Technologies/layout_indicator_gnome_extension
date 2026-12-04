@@ -10,14 +10,43 @@
       <default>2</default>
       <summary>Top bar bottom line width (px)</summary>
     </key>
+    <key name="panel-style" type="s">
+      <choices>
+        <choice value="line"/>
+        <choice value="solid"/>
+        <choice value="gradient"/>
+      </choices>
+      <default>'line'</default>
+      <summary>Top bar indicator style</summary>
+      <description>Draw a line under the top bar, fill it with a solid color or with a horizontal gradient from the center.</description>
+    </key>
     <key name="enable-screen-border" type="b">
       <default>true</default>
       <summary>Enable screen border</summary>
+    </key>
+    <key name="border-area" type="s">
+      <choices>
+        <choice value="display"/>
+        <choice value="workarea"/>
+        <choice value="active-window"/>
+        <choice value="all-windows"/>
+      </choices>
+      <default>'display'</default>
+      <summary>Border placement area</summary>
+      <description>Draw the border around each display, the desktop work area, the active window or all windows.</description>
     </key>
     <key name="screen-border-width" type="i">
       <range min="1" max="15"/>
       <default>3</default>
       <summary>Screen border width (px)</summary>
+    </key>
+    <key name="border-glow" type="b">
+      <default>false</default>
+      <summary>Draw a soft glow instead of a solid border</summary>
+    </key>
+    <key name="border-flash" type="b">
+      <default>false</default>
+      <summary>Show the border only for a moment after a layout switch</summary>
     </key>
     <key name="border-top" type="b">
       <default>true</default>
