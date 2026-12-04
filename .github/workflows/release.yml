@@ -26,16 +26,12 @@ jobs:
           make pack
           make check
 
-      - name: Extract version from metadata.json
-        id: meta
-        run: |
-          VERSION=$(jq -r '.version' metadata.json)
-          echo "version=v${VERSION}" >> "$GITHUB_OUTPUT"
-
       - name: Create GitHub Release
-        uses: softprops/action-github-release@v2
-        with:
-          tag_name: ${{ steps.meta.outputs.version }}
-          name: "Release ${{ steps.meta.outputs.version }}"
-          generate_release_notes: true
-          files: layout-indicator@tsv-tech.shell-extension.zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="v$(jq -r '.version' metadata.json)"
+          gh release create "$VERSION" \
+            layout-indicator@tsv-tech.shell-extension.zip \
+            --title "Release $VERSION" \
+            --generate-notes
